@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting and Domain Tracker</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 2em auto; max-width: 58em; padding: 0 1em; }
+label { display: inline-block; margin: 0.3em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #aaa; padding: .4em; text-align: left; }
+</style>
+<h1>Hosting and Domain Tracker</h1>
+<form action="/add" method="post">
+  <label>Customer <input name="customer" required maxlength="100"></label>
+  <label>Service <select name="service_type"><option value="domain">domain</option><option value="hosting">hosting</option></select></label>
+  <label>Domain <input name="domain" placeholder="example.com" required></label>
+  <label>Expiry Date <input type="date" name="expires_on" required></label>
+  <button type="submit">Save</button>
+</form>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<h2>Services</h2>
+{% if records %}
+<table>
+<tr><th>ID</th><th>Customer</th><th>Type</th><th>Domain</th><th>Expiry Date</th><th>Time Remaining</th></tr>
+{% for record in records %}
+{% set days = days_remaining(record.expires_on) %}
+<tr><td>{{ record.id }}</td><td>{{ record.customer }}</td><td>{{ record.service_type }}</td><td>{{ record.domain }}</td><td>{{ record.expires_on }}</td>
+<td>{% if days < 0 %}{{ -days }} {{ "day" if -days == 1 else "days" }} overdue{% elif days == 0 %}Today{% elif days == 1 %}1 day left{% else %}{{ days }} days left{% endif %}</td></tr>
+{% endfor %}
+</table>
+{% else %}<p>No services recorded yet.</p>{% endif %}
+</html>
